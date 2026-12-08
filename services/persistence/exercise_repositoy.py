@@ -2,7 +2,11 @@ import sqlite3
 import streamlit as st
 from pathlib import Path
 
-_DB_PATH = str(Path(__file__).parent.parent.parent / "data.db")
+# Create a writable directory on Streamlit Cloud
+DATA_DIR = Path("/tmp/ai_gym_trainer")
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+_DB_PATH = str(DATA_DIR / "data.db")
 
 
 @st.cache_resource
