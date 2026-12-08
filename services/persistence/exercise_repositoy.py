@@ -1,17 +1,21 @@
 import sqlite3
+import tempfile
 import streamlit as st
 from pathlib import Path
 
-# Create a writable directory on Streamlit Cloud
-DATA_DIR = Path("/tmp/ai_gym_trainer")
+DATA_DIR = Path(tempfile.gettempdir()) / "ai_gym_trainer"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-_DB_PATH = str(DATA_DIR / "data.db")
+_DB_PATH = DATA_DIR / "data.db"
 
 
 @st.cache_resource
 def _get_connection() -> sqlite3.Connection:
-    conn = sqlite3.connect(_DB_PATH, check_same_thread=False)
+    DATA_DIR.chmod(0o700)
+    if _DB_PATH.exists():
+        _DB_PATH.chmod(0o600)
+
+    conn = sqlite3.connect(str(_DB_PATH), check_same_thread=False)
     conn.row_factory = sqlite3.Row
     return conn
 
