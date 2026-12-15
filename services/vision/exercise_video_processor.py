@@ -23,6 +23,7 @@ class VideoProcessorClass(VideoProcessorBase):
         self._exercise_type = "Squats"
 
         base_dir: Path = Path(__file__).resolve().parents[2]
+        base_dir = Path(__file__).resolve().parents[2]
         model_path = base_dir / "ml_models" / "pose_landmarker_full.task"
 
         if not model_path.is_file():
