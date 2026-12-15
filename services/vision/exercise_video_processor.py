@@ -22,8 +22,8 @@ class VideoProcessorClass(VideoProcessorBase):
         self._latest_metrics = None
         self._exercise_type = "Squats"
 
-        # Use the verified working model location
-        model_path = Path(r"C:\FitAI_Test\pose_landmarker_full.task")
+        base_dir: Path = Path(__file__).resolve().parents[2]
+        model_path = base_dir / "ml_models" / "pose_landmarker_full.task"
 
         if not model_path.is_file():
             raise FileNotFoundError(
@@ -208,7 +208,7 @@ class VideoProcessorClass(VideoProcessorBase):
 
         mp_image = mp.Image(
             image_format=mp.ImageFormat.SRGB,
-            data=cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
+            data=cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
         )
 
         self._frame_timestamps_ms += 30
