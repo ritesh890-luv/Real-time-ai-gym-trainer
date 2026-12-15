@@ -1,5 +1,6 @@
 import time
 import streamlit as st
+from groq import AuthenticationError
 
 
 class VoicePipeline:
@@ -7,6 +8,7 @@ class VoicePipeline:
         self.llm = llm
         self.tts = tts
         self.last_spoken_at = 0
+        self.authentication_failed = False
 
     def _find_form_issue(self, exercise, metrics):
         if "issue" in metrics:
@@ -64,6 +66,9 @@ class VoicePipeline:
         return None
 
     def process_event(self, event, exercise, metrics):
+        if self.authentication_failed:
+            return None
+
         issue = self._find_form_issue(exercise, metrics)
 
         now = time.time()
@@ -77,7 +82,16 @@ class VoicePipeline:
             if now - self.last_spoken_at < 5:
                 return None
             
-        text = self.llm.give_feedback(event, issue)
+        try:
+            text = self.llm.give_feedback(event, issue)
+        except AuthenticationError:
+            self.authentication_failed = True
+            st.session_state.voice_pipeline_error = (
+                "Groq rejected GROQ_API_KEY. Replace it with a valid key in .env "
+                "or Streamlit secrets, then restart the app. Voice coaching is disabled."
+            )
+            return None
+
         if not text:
             return None
 

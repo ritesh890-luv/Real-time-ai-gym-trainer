@@ -22,14 +22,22 @@ class VideoProcessorClass(VideoProcessorBase):
         self._latest_metrics = None
         self._exercise_type = "Squats"
 
-        model_path = Path(__file__).resolve().parents[2] / "ml_models" / "pose_landmarker_full.task"
-        if not model_path.is_file():
-            raise FileNotFoundError(f"Pose landmarker model not found: {model_path}")
+        # Use the verified working model location
+        model_path = Path(r"C:\FitAI_Test\pose_landmarker_full.task")
 
-        base_option = python.BaseOptions(model_asset_path=str(model_path))
+        if not model_path.is_file():
+            raise FileNotFoundError(
+                f"Pose landmarker model not found: {model_path}"
+            )
+
+        print(f"Loading MediaPipe model from: {model_path}")
+
+        base_options = python.BaseOptions(
+            model_asset_path=str(model_path)
+        )
 
         options = vision.PoseLandmarkerOptions(
-            base_options=base_option,
+            base_options=base_options,
             running_mode=vision.RunningMode.VIDEO,
             min_pose_detection_confidence=0.7,
             min_pose_presence_confidence=0.7,

@@ -54,6 +54,9 @@ def main():
             st.session_state.voice_pipeline = None
             st.warning("Voice coaching is unavailable. Set GROQ_API_KEY in .env or Streamlit secrets.")
 
+    if st.session_state.get("voice_pipeline_error"):
+        st.error(st.session_state.voice_pipeline_error)
+
     workout_started = st.session_state.get("workout_started", False)
 
     with st.sidebar:
